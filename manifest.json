@@ -4,10 +4,10 @@
   "description": "Личный кинематографический дневник пары Ромашка & Машко",
   "start_url": "./",
   "scope": "./",
-  "display": "standalone",
+  "display": "fullscreen",
   "orientation": "any",
-  "background_color": "#18171c",
-  "theme_color": "#090d16",
+  "background_color": "#09090c",
+  "theme_color": "#09090c",
   "icons": [
     {
       "src": "./icon-192.png",
@@ -27,5 +27,9 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "display_override": [
+    "fullscreen",
+    "standalone"
   ]
 }
