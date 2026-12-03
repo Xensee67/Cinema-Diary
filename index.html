@@ -1532,7 +1532,7 @@
       background-color: #111216 !important;
       background-image: none !important;
       box-shadow: none !important;
-      contain: layout paint style;
+      
       transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.16s ease !important;
     }
     body.lumiere-mode #grid-view > div:hover,
@@ -1728,26 +1728,26 @@
     .lum-amb-orb {
       position: absolute;
       border-radius: 50%;
-      will-change: transform;
+      
       pointer-events: none;
     }
     .lum-amb-1 {
       width: 44vmax; height: 44vmax;
       top: -24vmax; left: -16vmax;
       background: radial-gradient(circle, rgba(233, 196, 106, 0.095) 0%, rgba(233, 196, 106, 0.025) 42%, transparent 72%);
-      animation: lumOrbFloat1 26s ease-in-out infinite alternate;
+      
     }
     .lum-amb-2 {
       width: 40vmax; height: 40vmax;
       top: 12vmax; right: -22vmax;
       background: radial-gradient(circle, rgba(72, 118, 214, 0.085) 0%, rgba(72, 118, 214, 0.02) 45%, transparent 72%);
-      animation: lumOrbFloat2 31s ease-in-out infinite alternate;
+      
     }
     .lum-amb-3 {
       width: 36vmax; height: 36vmax;
       bottom: -24vmax; left: 24vmax;
       background: radial-gradient(circle, rgba(190, 82, 128, 0.055) 0%, rgba(190, 82, 128, 0.015) 45%, transparent 72%);
-      animation: lumOrbFloat3 35s ease-in-out infinite alternate;
+      
     }
     @keyframes lumOrbFloat1 {
       0%   { transform: translate3d(0, 0, 0) scale(1); }
@@ -2113,7 +2113,7 @@
     }
     body.lumiere-mode .lum-bb-bg {
       animation: lumKenBurns 15s ease-in-out infinite alternate;
-      will-change: transform;
+      
     }
 
     /* Адаптивный цветной ореол от постера на баннере */
@@ -2138,18 +2138,12 @@
       scroll-snap-align: start;
     }
 
-    /* Мягкие тёмные скелетоны (shimmer) для постеров, пока грузится картинка */
-    @keyframes lumShimmer {
-      0% { background-position: 100% 0; }
-      100% { background-position: -100% 0; }
-    }
+    /* Статичный тёмный фон под постерами (0 лишних перерисовок на 3.4K при быстром скролле) */
     body.lumiere-mode .lum-top10-art,
     body.lumiere-mode .lum-card-box,
     body.lumiere-mode .lum-wish-poster,
     body.lumiere-mode .lum-bb-poster {
-      background: linear-gradient(110deg, #121319 25%, #1b1d27 45%, #121319 65%);
-      background-size: 220% 100%;
-      animation: lumShimmer 1.8s ease-in-out infinite;
+      background: #15161e;
     }
 
     /* Индикатор-пилюля для свайпа вниз в кино-модалке */
@@ -2164,6 +2158,36 @@
       background: rgba(255, 255, 255, 0.36);
       z-index: 5;
       pointer-events: none;
+    }
+
+    /* ==================== v12: ДОВОДКА РЕДКИХ ВКЛАДОК (ТАЙМЛАЙН, БИНГО, ПАРИ, СТАТИСТИКА) ==================== */
+    body.lumiere-mode #games-view .bg-purple-950,
+    body.lumiere-mode #games-view .bg-fuchsia-950,
+    body.lumiere-mode #games-view .bg-emerald-950,
+    body.lumiere-mode #games-view .bg-rose-950,
+    body.lumiere-mode #stats-view .bg-indigo-950,
+    body.lumiere-mode #stats-view .bg-purple-950 {
+      background: #121319 !important;
+      background-image: none !important;
+      border-color: rgba(255, 255, 255, 0.09) !important;
+    }
+    body.lumiere-mode #games-view button[class*="from-pink-"],
+    body.lumiere-mode #games-view button[class*="from-purple-"],
+    body.lumiere-mode #games-view button[class*="from-indigo-"],
+    body.lumiere-mode #stats-view button[class*="from-purple-"],
+    body.lumiere-mode #stats-view button[class*="from-indigo-"] {
+      background: #ffffff !important;
+      background-image: none !important;
+      color: #09090c !important;
+      border: none !important;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35) !important;
+    }
+    body.lumiere-mode #games-view button[class*="from-pink-"] i,
+    body.lumiere-mode #games-view button[class*="from-purple-"] i,
+    body.lumiere-mode #games-view button[class*="from-indigo-"] i,
+    body.lumiere-mode #stats-view button[class*="from-purple-"] i,
+    body.lumiere-mode #stats-view button[class*="from-indigo-"] i {
+      color: #09090c !important;
     }
 </style>
 </head>
@@ -21230,9 +21254,10 @@
       function go(mode) {
         closeMoreMenu();
         closeMoreDrawer();
-        if (typeof setViewMode === 'function') setViewMode(mode);
+        if (typeof setViewMode === 'function') setViewMode(mode, true);
         syncNavActive(mode);
         window.scrollTo({ top: 0, behavior: 'instant' });
+        requestAnimationFrame(() => window.scrollTo(0, 0));
       }
 
       function setSpace(space) {
@@ -21374,7 +21399,7 @@
             '<div class="lum-top10' + (idx >= 9 ? ' is-double' : '') + '" onclick="LumiereShell.openDetailById(\'' + escJs(m.id) + '\')">' +
               '<div class="lum-top10-num' + (idx >= 9 ? ' is-double' : '') + '">' + (idx + 1) + '</div>' +
               '<div class="lum-top10-art">' +
-                '<img src="' + esc(m.poster) + '" alt="' + esc(m.title) + '" loading="lazy" onerror="handleImgError(this)">' +
+                '<img src="' + esc(m.poster) + '" alt="' + esc(m.title) + '" decoding="async" onerror="handleImgError(this)">' +
                 '<span class="lum-corner-badge">' + Number(m.avg || 0).toFixed(1) + '</span>' +
               '</div>' +
             '</div>'
@@ -21550,34 +21575,43 @@
         const sheet = document.getElementById('lumiere-detail-sheet');
         const hero = document.getElementById('lum-m-hero');
         if (!modal) return;
-        const doHide = () => {
-          modal.classList.remove('open');
-          modal.style.backgroundColor = '';
-          if (sheet) { sheet.style.transform = ''; sheet.style.transition = ''; }
-        };
-        const src = lastMorphSource && lastMorphSource.isConnected ? lastMorphSource : null;
-        if (typeof document.startViewTransition === 'function' && src && hero && modal.classList.contains('open')) {
-          try {
-            hero.style.viewTransitionName = 'lum-hero-poster';
-            const vt = document.startViewTransition(() => {
-              hero.style.viewTransitionName = '';
-              src.style.viewTransitionName = 'lum-hero-poster';
-              doHide();
-            });
-            vt.finished.finally(() => {
-              if (src && src.isConnected) src.style.viewTransitionName = '';
-              if (hero) hero.style.viewTransitionName = '';
-              lastMorphSource = null;
-            });
-            return;
-          } catch (_) {
-            if (hero) hero.style.viewTransitionName = '';
-            if (src) src.style.viewTransitionName = '';
-          }
-        }
-        doHide();
+        if (hero) hero.style.viewTransitionName = '';
+        if (lastMorphSource && lastMorphSource.isConnected) lastMorphSource.style.viewTransitionName = '';
+        modal.classList.remove('open');
+        modal.style.backgroundColor = '';
+        if (sheet) { sheet.style.transform = ''; sheet.style.transition = ''; }
         lastMorphSource = null;
       }
+
+      function prevFeatured() {
+        const db = getDb();
+        if (!db || db.length === 0) return;
+        const featured = db.slice(0, 6);
+        featuredIdx = (featuredIdx - 1 + featured.length) % featured.length;
+        renderBillboard(featured[featuredIdx], featured);
+        restartAuto();
+      }
+
+      // Свайп главного баннера влево/вправо на планшете
+      (function initBillboardSwipe() {
+        const bb = document.querySelector('.lum-billboard');
+        if (!bb) return;
+        let sx = 0, sy = 0;
+        bb.addEventListener('touchstart', (e) => {
+          if (e.touches.length !== 1) return;
+          sx = e.touches[0].clientX;
+          sy = e.touches[0].clientY;
+        }, { passive: true });
+        bb.addEventListener('touchend', (e) => {
+          if (!e.changedTouches || !e.changedTouches.length) return;
+          const dx = e.changedTouches[0].clientX - sx;
+          const dy = e.changedTouches[0].clientY - sy;
+          if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            if (dx < 0) nextFeatured();
+            else prevFeatured();
+          }
+        }, { passive: true });
+      })();
 
       // 1:1 свайп-вниз для закрытия кино-модалки (как в Elysion)
       (function initDetailSheetSwipe() {
@@ -21749,7 +21783,8 @@
         updateCatalogCount,
         toggleFullscreen,
         syncFullscreenUI, syncSettingsUI, syncNavActive, go, setSpace, onSearch,
-        renderHome, pickFeatured, nextFeatured, scrollRail,
+        renderHome, pickFeatured, nextFeatured,
+        prevFeatured, scrollRail,
         openDetailById, openActiveDetail, openDetail, closeDetail,
         toggleMoreMenu, closeMoreMenu, toggleMoreDrawer, closeMoreDrawer
       };

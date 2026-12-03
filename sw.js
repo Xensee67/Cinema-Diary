@@ -1,4 +1,5 @@
-const CACHE_NAME = 'kinodnevnik-v11';
+const CACHE_NAME = 'kinodnevnik-v12';
+const IMG_CACHE = 'kinodnevnik-posters-v1';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -19,43 +20,45 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k !== CACHE_NAME && k !== IMG_CACHE).map((k) => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
 });
 
 self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
   const req = event.request;
-  if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // Network-first for HTML navigation so GitHub Pages updates apply immediately
-  if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
+  // Кэш постеров (мгновенный показ из кэша + фоновое обновление)
+  const isImage = req.destination === 'image' || /\.(png|jpe?g|webp|avif)(\?|$)/i.test(url.pathname);
+  if (isImage && url.origin !== self.location.origin) {
     event.respondWith(
-      fetch(req)
-        .then((res) => {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(req, clone));
-          return res;
+      caches.open(IMG_CACHE).then((cache) =>
+        cache.match(req).then((cached) => {
+          const netFetch = fetch(req).then((res) => {
+            if (res && (res.ok || res.type === 'opaque')) {
+              cache.put(req, res.clone()).catch(() => {});
+            }
+            return res;
+          }).catch(() => cached);
+          return cached || netFetch;
         })
-        .catch(() => caches.match(req).then((r) => r || caches.match('./index.html')))
+      )
     );
     return;
   }
 
-  // Cache-first for local icons, manifest, and proxied posters (wsrv.nl)
-  if (url.origin === self.location.origin || url.hostname.includes('wsrv.nl')) {
-    event.respondWith(
-      caches.match(req).then((cached) => {
-        if (cached) return cached;
-        return fetch(req).then((res) => {
-          if (res && res.ok) {
-            const clone = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, clone));
-          }
-          return res;
-        });
+  if (url.origin !== self.location.origin) return;
+  event.respondWith(
+    fetch(req)
+      .then((res) => {
+        if (res && res.status === 200) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
+        }
+        return res;
       })
-    );
-  }
+      .catch(() => caches.match(req).then((c) => c || caches.match('./index.html')))
+  );
 });
