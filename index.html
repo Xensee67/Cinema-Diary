@@ -1001,9 +1001,7 @@
     /* На не-главных вкладках и при прокрутке шапка плотная, контент никогда не просвечивает и не наезжает */
     body.lumiere-mode #lumiere-nav.scrolled,
     body.lumiere-mode:not(.lumiere-on-home) #lumiere-nav {
-      background: rgba(9, 9, 12, 0.94);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      background: rgba(9, 9, 12, 0.97);
       border-bottom-color: rgba(255, 255, 255, 0.08);
     }
 
@@ -1514,8 +1512,10 @@
       border-radius: 16px !important;
       border-color: rgba(255, 255, 255, 0.09) !important;
       background-color: #111216 !important;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45) !important;
-      transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.2s ease !important;
+      background-image: none !important;
+      box-shadow: none !important;
+      contain: layout paint style;
+      transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.16s ease !important;
     }
     body.lumiere-mode #grid-view > div:hover,
     body.lumiere-mode #wishlist-view .grid > div:hover {
@@ -1714,19 +1714,19 @@
       pointer-events: none;
     }
     .lum-amb-1 {
-      width: 68vmax; height: 68vmax;
+      width: 44vmax; height: 44vmax;
       top: -24vmax; left: -16vmax;
       background: radial-gradient(circle, rgba(233, 196, 106, 0.095) 0%, rgba(233, 196, 106, 0.025) 42%, transparent 72%);
       animation: lumOrbFloat1 26s ease-in-out infinite alternate;
     }
     .lum-amb-2 {
-      width: 64vmax; height: 64vmax;
+      width: 40vmax; height: 40vmax;
       top: 12vmax; right: -22vmax;
       background: radial-gradient(circle, rgba(72, 118, 214, 0.085) 0%, rgba(72, 118, 214, 0.02) 45%, transparent 72%);
       animation: lumOrbFloat2 31s ease-in-out infinite alternate;
     }
     .lum-amb-3 {
-      width: 56vmax; height: 56vmax;
+      width: 36vmax; height: 36vmax;
       bottom: -24vmax; left: 24vmax;
       background: radial-gradient(circle, rgba(190, 82, 128, 0.055) 0%, rgba(190, 82, 128, 0.015) 45%, transparent 72%);
       animation: lumOrbFloat3 35s ease-in-out infinite alternate;
@@ -1941,10 +1941,108 @@
       border-color: rgba(233, 196, 106, 0.28) !important;
       color: #f3d689 !important;
     }
-    /* Полупрозрачность контейнеров, чтобы мягкий анимированный фон кинозала слегка просвечивал вокруг */
+    /* Плотный фон в длинных сетках — 0 провалов при быстром скролле на 3.4K */
     body.lumiere-mode main [class*="bg-slate-950"],
     body.lumiere-mode main [class*="bg-slate-900"] {
-      background-color: rgba(16, 17, 23, 0.86) !important;
+      background-color: #111216 !important;
+    }
+
+    /* ==================== v9: ТАКТИЛЬНЫЙ ОТКЛИК НА ВСЕ НАЖАТИЯ (TOUCH & CLICK) ==================== */
+    body.lumiere-mode,
+    body.lumiere-mode * {
+      -webkit-tap-highlight-color: transparent !important;
+    }
+    body.lumiere-mode button,
+    body.lumiere-mode .lum-tab,
+    body.lumiere-mode .lum-space-btn,
+    body.lumiere-mode .lum-more-item,
+    body.lumiere-mode .lum-mob-btn,
+    body.lumiere-mode .lum-arrow,
+    body.lumiere-mode .lum-icon-btn,
+    body.lumiere-mode .lum-btn-white,
+    body.lumiere-mode .lum-btn-glass,
+    body.lumiere-mode .lum-brand {
+      touch-action: manipulation;
+      transition: transform 0.09s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.14s ease, border-color 0.14s ease, opacity 0.12s ease !important;
+    }
+    body.lumiere-mode button:active,
+    body.lumiere-mode .lum-tab:active,
+    body.lumiere-mode .lum-space-btn:active,
+    body.lumiere-mode .lum-more-item:active,
+    body.lumiere-mode .lum-mob-btn:active,
+    body.lumiere-mode .lum-arrow:active,
+    body.lumiere-mode .lum-icon-btn:active,
+    body.lumiere-mode .lum-btn-white:active,
+    body.lumiere-mode .lum-btn-glass:active,
+    body.lumiere-mode .lum-brand:active {
+      transform: scale(0.955) !important;
+      opacity: 0.86 !important;
+    }
+    body.lumiere-mode .lum-top10:active,
+    body.lumiere-mode .lum-wish-card:active,
+    body.lumiere-mode .lum-card:active,
+    body.lumiere-mode #grid-view > div:active,
+    body.lumiere-mode #wishlist-view .grid > div:active {
+      transform: scale(0.98) !important;
+    }
+
+    /* ==================== v9: РЕЖИМ «СЕАНС» И ВСЕ МОДАЛКИ ПОВЕРХ ШАПКИ ==================== */
+    body.lumiere-mode.lumiere-cinema-open #lumiere-nav,
+    body.lumiere-mode.lumiere-cinema-open #lumiere-mobile-bar {
+      display: none !important;
+    }
+    body.lumiere-mode #cinema-mode-modal,
+    body.lumiere-mode #blind-duel-modal,
+    body.lumiere-mode #tie-breaker-modal,
+    body.lumiere-mode #wrapped-stories-modal,
+    body.lumiere-mode #wheel-winner-modal,
+    body.lumiere-mode #edit-media-modal,
+    body.lumiere-mode #edit-wishlist-modal,
+    body.lumiere-mode #edit-saga-modal,
+    body.lumiere-mode #backup-modal,
+    body.lumiere-mode #pin-guard-modal,
+    body.lumiere-mode #appsync-modal,
+    body.lumiere-mode #poster-lightbox-modal {
+      z-index: 95 !important;
+    }
+    body.lumiere-mode #cinema-mode-modal {
+      background: #08090d !important;
+    }
+    body.lumiere-mode #cinema-mode-modal button[class*="bg-emerald-"],
+    body.lumiere-mode #cinema-mode-modal button[class*="from-emerald-"] {
+      background: #ffffff !important;
+      color: #09090c !important;
+      border: none !important;
+    }
+    body.lumiere-mode #cinema-mode-modal button[class*="bg-emerald-"] i {
+      color: #09090c !important;
+    }
+
+    /* ==================== v9: СПОКОЙНЫЙ ПРЕМИАЛЬНЫЙ СТИЛЬ ВИШЛИСТА И КАТАЛОГА ==================== */
+    body.lumiere-mode #wishlist-view > div:first-child,
+    body.lumiere-mode #wishlist-view > div:nth-child(2),
+    body.lumiere-mode #wishlist-view > div:nth-child(3) {
+      background: #111216 !important;
+      background-image: none !important;
+      border-color: rgba(255, 255, 255, 0.085) !important;
+    }
+    body.lumiere-mode #wishlist-view [class*="border-pink-"],
+    body.lumiere-mode #wishlist-view [class*="border-rose-"],
+    body.lumiere-mode #wishlist-view [class*="border-emerald-"],
+    body.lumiere-mode #wishlist-view [class*="border-indigo-"] {
+      border-color: rgba(255, 255, 255, 0.1) !important;
+    }
+    body.lumiere-mode #wishlist-view [class*="bg-pink-500/20"],
+    body.lumiere-mode #wishlist-view [class*="bg-blue-500/20"],
+    body.lumiere-mode #wishlist-view [class*="bg-indigo-600"] {
+      background: rgba(255, 255, 255, 0.07) !important;
+      border-color: rgba(255, 255, 255, 0.12) !important;
+    }
+
+    /* Спокойные бейджи оценок внизу карточек Каталога */
+    body.lumiere-mode #grid-view [class*="bg-slate-950/"] {
+      background: rgba(255, 255, 255, 0.04) !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
     }
 </style>
 </head>
@@ -16338,6 +16436,7 @@
 
     // ==================== ПОЛНОЭКРАННЫЙ «РЕЖИМ СЕАНСА» (CINEMA MODE) ====================
     function openCinemaModeModal() {
+      document.body.classList.add('lumiere-cinema-open');
       const modal = document.getElementById('cinema-mode-modal');
       const selectEl = document.getElementById('cinema-mode-movie-select');
       if (!modal || !selectEl) return;
@@ -16435,6 +16534,7 @@
     }
 
     function closeCinemaModeModal() {
+      document.body.classList.remove('lumiere-cinema-open');
       const modal = document.getElementById('cinema-mode-modal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
@@ -20958,13 +21058,7 @@
         syncSettingsUI();
       }
 
-      function animateActiveSurface(onHome) {
-        const target = onHome ? document.getElementById('lumiere-home-view') : document.querySelector('main');
-        if (!target) return;
-        target.classList.remove('lum-view-enter');
-        void target.offsetWidth;
-        target.classList.add('lum-view-enter');
-      }
+      function animateActiveSurface() { /* instant 144Hz switch, zero blanking */ }
 
       function syncNavActive(mode) {
         if (currentShell !== 'lumiere') return;
@@ -20984,7 +21078,7 @@
         if (mBtn) mBtn.classList.toggle('active', space === 'movies');
         if (sBtn) sBtn.classList.toggle('active', space === 'series');
         if (onHome) renderHome();
-        animateActiveSurface(onHome);
+        
       }
 
       function go(mode) {
