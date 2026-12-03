@@ -2093,6 +2093,78 @@
     .lum-sort-chip.active {
       background: #ffffff; color: #09090c; border-color: #ffffff; font-weight: 700;
     }
+
+    /* ==================== v11: VIEW TRANSITIONS, KEN BURNS, SCROLL-SNAP, СКЕЛЕТОНЫ И СВАЙП ==================== */
+    /* View Transitions API: плавный морфинг карточки фильма в кино-модалку */
+    ::view-transition-group(lum-hero-poster) {
+      animation-duration: 0.34s;
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    ::view-transition-old(lum-hero-poster),
+    ::view-transition-new(lum-hero-poster) {
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    /* Кинематографичное движение главного баннера (Ken Burns) */
+    @keyframes lumKenBurns {
+      0%   { transform: scale(1.04) translate3d(0, 0, 0); }
+      100% { transform: scale(1.11) translate3d(-1.4%, -0.8%, 0); }
+    }
+    body.lumiere-mode .lum-bb-bg {
+      animation: lumKenBurns 15s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+
+    /* Адаптивный цветной ореол от постера на баннере */
+    body.lumiere-mode .lum-billboard::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 75% 35%, var(--lum-bb-accent, rgba(233, 196, 106, 0.14)) 0%, transparent 56%);
+      transition: background 0.6s ease;
+      z-index: 1;
+    }
+
+    /* Scroll-Snap для горизонтальных полок (Топ-10, Вишлист, Споры) */
+    body.lumiere-mode .lum-rail {
+      scroll-snap-type: x proximity;
+      -webkit-overflow-scrolling: touch;
+    }
+    body.lumiere-mode .lum-top10,
+    body.lumiere-mode .lum-wish-card,
+    body.lumiere-mode .lum-card {
+      scroll-snap-align: start;
+    }
+
+    /* Мягкие тёмные скелетоны (shimmer) для постеров, пока грузится картинка */
+    @keyframes lumShimmer {
+      0% { background-position: 100% 0; }
+      100% { background-position: -100% 0; }
+    }
+    body.lumiere-mode .lum-top10-art,
+    body.lumiere-mode .lum-card-box,
+    body.lumiere-mode .lum-wish-poster,
+    body.lumiere-mode .lum-bb-poster {
+      background: linear-gradient(110deg, #121319 25%, #1b1d27 45%, #121319 65%);
+      background-size: 220% 100%;
+      animation: lumShimmer 1.8s ease-in-out infinite;
+    }
+
+    /* Индикатор-пилюля для свайпа вниз в кино-модалке */
+    .lum-sheet-grip {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 42px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.36);
+      z-index: 5;
+      pointer-events: none;
+    }
 </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between selection:bg-amber-500 selection:text-black">
@@ -13144,7 +13216,12 @@
         wView.classList.remove('hidden');
         wBtn.className = activeClass;
         clearInterval(progressInterval);
-        renderWishlistGrid();
+        const _wKey = (typeof wishlistItems !== 'undefined' ? wishlistItems.length : 0) + '|' + (typeof currentWishlistFilter !== 'undefined' ? currentWishlistFilter : '') + '|' + (typeof currentMediaSpace !== 'undefined' ? currentMediaSpace : '') + '|' + (document.getElementById('search-input')?.value || '') + '|' + (typeof wishlistTurnOwner !== 'undefined' ? wishlistTurnOwner : '');
+        const _wGrid = document.getElementById('wishlist-grid');
+        if (!(document.body.classList.contains('lumiere-mode') && window._lumLastWishKey === _wKey && _wGrid && _wGrid.children.length > 0)) {
+          window._lumLastWishKey = _wKey;
+          renderWishlistGrid();
+        }
       } else if (mode === 'achievements') {
         if (filterSec) filterSec.classList.add('hidden');
         aView.classList.remove('hidden');
@@ -14779,6 +14856,7 @@
     }
 
     function renderWishlistGrid() {
+      window._lumLastWishKey = null;
       const grid = document.getElementById('wishlist-grid');
       if (!grid) return;
 
@@ -18430,7 +18508,7 @@
 
     function openFromGrid(idx) {
       if (document.body.classList.contains('lumiere-mode') && window.LumiereShell && typeof filteredMovies !== 'undefined' && filteredMovies[idx]) {
-        window.LumiereShell.openDetailById(filteredMovies[idx].id);
+        window.LumiereShell.openDetailById(filteredMovies[idx].id, document.getElementById("media-card-" + filteredMovies[idx].id));
         return;
       }
       setViewMode('slideshow');
@@ -20992,7 +21070,8 @@
 
   <!-- ==================== КИНО-МОДАЛКА «ЛЮМЬЕР» ==================== -->
   <div id="lumiere-detail-modal" onclick="if(event.target.id==='lumiere-detail-modal') LumiereShell.closeDetail()">
-    <div style="width:min(820px,100%);max-height:90vh;overflow-y:auto;background:#0d0d12;border:1px solid rgba(255,255,255,0.12);border-radius:22px;box-shadow:0 40px 100px rgba(0,0,0,0.9);">
+    <div id="lumiere-detail-sheet" style="width:min(820px,100%);max-height:90vh;overflow-y:auto;background:#0d0d12;border:1px solid rgba(255,255,255,0.12);border-radius:22px;box-shadow:0 40px 100px rgba(0,0,0,0.9);position:relative;will-change:transform;">
+      <div class="lum-sheet-grip" aria-hidden="true"></div>
       <div id="lum-m-hero" style="position:relative;height:300px;background-size:cover;background-position:center 22%;display:flex;align-items:flex-end;padding:24px 28px;">
         <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,13,18,0.12) 0%,rgba(13,13,18,0.65) 62%,#0d0d12 100%);"></div>
         <button type="button" onclick="LumiereShell.closeDetail()" style="position:absolute;top:16px;right:16px;z-index:3;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,0.16);background:rgba(10,10,14,0.72);color:#fff;cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
@@ -21183,12 +21262,69 @@
         }, 7500);
       }
 
+      const preloadedPosterUrls = new Set();
+      function preloadUrl(url) {
+        if (!url || preloadedPosterUrls.has(url)) return;
+        preloadedPosterUrls.add(url);
+        try {
+          const im = new Image();
+          im.decoding = 'async';
+          im.src = url;
+        } catch (_) {}
+      }
+
+      const accentCache = new Map();
+      function applyAdaptivePosterAccent(url) {
+        const bb = document.querySelector('.lum-billboard');
+        if (!bb) return;
+        const fallback = 'rgba(233, 196, 106, 0.14)';
+        if (!url) { bb.style.setProperty('--lum-bb-accent', fallback); return; }
+        if (accentCache.has(url)) { bb.style.setProperty('--lum-bb-accent', accentCache.get(url)); return; }
+        try {
+          const im = new Image();
+          im.crossOrigin = 'anonymous';
+          im.onload = () => {
+            try {
+              const cv = document.createElement('canvas');
+              cv.width = 16; cv.height = 16;
+              const ctx = cv.getContext('2d', { willReadFrequently: true });
+              ctx.drawImage(im, 0, 0, 16, 16);
+              const data = ctx.getImageData(0, 0, 16, 16).data;
+              let r = 0, g = 0, b = 0, n = 0;
+              for (let i = 0; i < data.length; i += 4) {
+                const lum = data[i] * 0.299 + data[i+1] * 0.587 + data[i+2] * 0.114;
+                if (lum > 35 && lum < 220) { r += data[i]; g += data[i+1]; b += data[i+2]; n++; }
+              }
+              const col = n > 0
+                ? `rgba(${Math.round(r/n)}, ${Math.round(g/n)}, ${Math.round(b/n)}, 0.24)`
+                : fallback;
+              accentCache.set(url, col);
+              bb.style.setProperty('--lum-bb-accent', col);
+            } catch (_) {
+              accentCache.set(url, fallback);
+              bb.style.setProperty('--lum-bb-accent', fallback);
+            }
+          };
+          im.onerror = () => { accentCache.set(url, fallback); bb.style.setProperty('--lum-bb-accent', fallback); };
+          im.src = url;
+        } catch (_) {
+          bb.style.setProperty('--lum-bb-accent', fallback);
+        }
+      }
+
       function renderBillboard(m, featuredList) {
         if (!m) return;
         activeMovie = m;
         const matchPct = Math.max(55, Math.round(100 - Number(m.diff || 0) * 10));
         const bg = document.getElementById('lum-bb-bg');
         if (bg) bg.style.backgroundImage = 'url("' + (m.poster || '') + '")';
+        applyAdaptivePosterAccent(m.poster);
+        if (featuredList && featuredList.length > 1) {
+          const nextM = featuredList[(featuredIdx + 1) % featuredList.length];
+          const prevM = featuredList[(featuredIdx - 1 + featuredList.length) % featuredList.length];
+          if (nextM) preloadUrl(nextM.poster);
+          if (prevM) preloadUrl(prevM.poster);
+        }
         const img = document.getElementById('lum-bb-poster-img');
         if (img) img.src = m.poster || '';
         const rEl = document.getElementById('lum-bb-rank');
@@ -21313,19 +21449,20 @@
         if (el) el.scrollBy({ left: dir * 520, behavior: 'smooth' });
       }
 
-      function openDetailById(id) {
+      let lastMorphSource = null;
+
+      function openDetailById(id, sourceEl) {
         const db = getDb();
         const m = db.find(x => String(x.id) === String(id));
-        if (m) openDetail(m);
+        if (m) openDetail(m, sourceEl || null);
       }
 
       function openActiveDetail() {
-        if (activeMovie) openDetail(activeMovie);
+        if (activeMovie) openDetail(activeMovie, document.querySelector('.lum-bb-poster'));
       }
 
-      function openDetail(m) {
+      function populateDetailModal(m) {
         const modal = document.getElementById('lumiere-detail-modal');
-        if (!modal || !m) return;
         const rVal = Number(m.romashka || 0), mVal = Number(m.mashko || 0), aVal = Number(m.avg || 0);
         document.getElementById('lum-m-hero').style.backgroundImage = 'url("' + (m.poster || '') + '")';
         document.getElementById('lum-m-kicker').textContent = '#' + (m.rank || '') + ' • ' + (m.year || '') + ' • ' + (m.status || 'В коллекции');
@@ -21364,12 +21501,140 @@
           '</div>'
         ).join('');
 
-        modal.classList.add('open');
+      }
+
+      function openDetail(m, sourceEl) {
+        const modal = document.getElementById('lumiere-detail-modal');
+        const sheet = document.getElementById('lumiere-detail-sheet');
+        const hero = document.getElementById('lum-m-hero');
+        if (!modal || !m) return;
+        if (sheet) { sheet.style.transform = ''; sheet.style.transition = ''; }
+        modal.style.backgroundColor = '';
+
+        const src = sourceEl && sourceEl.isConnected ? sourceEl : null;
+        if (lastMorphSource && lastMorphSource.isConnected) {
+          lastMorphSource.style.viewTransitionName = '';
+        }
+        lastMorphSource = src;
+
+        const runShow = () => {
+          populateDetailModal(m);
+          modal.classList.add('open');
+          if (sheet) sheet.scrollTop = 0;
+        };
+
+        if (typeof document.startViewTransition === 'function' && src && hero && !modal.classList.contains('open')) {
+          try {
+            src.style.viewTransitionName = 'lum-hero-poster';
+            hero.style.viewTransitionName = '';
+            const vt = document.startViewTransition(() => {
+              src.style.viewTransitionName = '';
+              hero.style.viewTransitionName = 'lum-hero-poster';
+              runShow();
+            });
+            vt.finished.finally(() => {
+              if (hero) hero.style.viewTransitionName = '';
+              if (src && src.isConnected) src.style.viewTransitionName = '';
+            });
+            return;
+          } catch (_) {
+            if (src) src.style.viewTransitionName = '';
+            if (hero) hero.style.viewTransitionName = '';
+          }
+        }
+        runShow();
       }
 
       function closeDetail() {
-        document.getElementById('lumiere-detail-modal')?.classList.remove('open');
+        const modal = document.getElementById('lumiere-detail-modal');
+        const sheet = document.getElementById('lumiere-detail-sheet');
+        const hero = document.getElementById('lum-m-hero');
+        if (!modal) return;
+        const doHide = () => {
+          modal.classList.remove('open');
+          modal.style.backgroundColor = '';
+          if (sheet) { sheet.style.transform = ''; sheet.style.transition = ''; }
+        };
+        const src = lastMorphSource && lastMorphSource.isConnected ? lastMorphSource : null;
+        if (typeof document.startViewTransition === 'function' && src && hero && modal.classList.contains('open')) {
+          try {
+            hero.style.viewTransitionName = 'lum-hero-poster';
+            const vt = document.startViewTransition(() => {
+              hero.style.viewTransitionName = '';
+              src.style.viewTransitionName = 'lum-hero-poster';
+              doHide();
+            });
+            vt.finished.finally(() => {
+              if (src && src.isConnected) src.style.viewTransitionName = '';
+              if (hero) hero.style.viewTransitionName = '';
+              lastMorphSource = null;
+            });
+            return;
+          } catch (_) {
+            if (hero) hero.style.viewTransitionName = '';
+            if (src) src.style.viewTransitionName = '';
+          }
+        }
+        doHide();
+        lastMorphSource = null;
       }
+
+      // 1:1 свайп-вниз для закрытия кино-модалки (как в Elysion)
+      (function initDetailSheetSwipe() {
+        const modal = document.getElementById('lumiere-detail-modal');
+        const sheet = document.getElementById('lumiere-detail-sheet');
+        if (!modal || !sheet) return;
+        let startY = 0, startTime = 0, dy = 0, tracking = false;
+
+        sheet.addEventListener('touchstart', (e) => {
+          if (!modal.classList.contains('open') || e.touches.length !== 1) return;
+          if (sheet.scrollTop > 2) return;
+          startY = e.touches[0].clientY;
+          startTime = Date.now();
+          dy = 0;
+          tracking = true;
+          sheet.style.transition = 'none';
+        }, { passive: true });
+
+        sheet.addEventListener('touchmove', (e) => {
+          if (!tracking || e.touches.length !== 1) return;
+          const delta = e.touches[0].clientY - startY;
+          if (delta <= 0) {
+            dy = 0;
+            sheet.style.transform = '';
+            modal.style.backgroundColor = '';
+            return;
+          }
+          if (sheet.scrollTop > 2) { tracking = false; return; }
+          dy = delta;
+          const damp = dy * 0.85;
+          sheet.style.transform = `translate3d(0, ${damp}px, 0)`;
+          const alpha = Math.max(0.2, 0.84 - (dy / 460));
+          modal.style.backgroundColor = `rgba(5, 5, 8, ${alpha.toFixed(2)})`;
+        }, { passive: true });
+
+        const finishSwipe = () => {
+          if (!tracking) return;
+          tracking = false;
+          const dt = Math.max(1, Date.now() - startTime);
+          const velocity = dy / dt;
+          if (dy > 115 || (dy > 45 && velocity > 0.45)) {
+            sheet.style.transition = 'transform 0.18s ease-out';
+            sheet.style.transform = 'translate3d(0, 100vh, 0)';
+            setTimeout(() => {
+              lastMorphSource = null;
+              closeDetail();
+            }, 160);
+          } else if (dy > 0) {
+            sheet.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)';
+            sheet.style.transform = '';
+            modal.style.backgroundColor = '';
+          }
+          dy = 0;
+        };
+        sheet.addEventListener('touchend', finishSwipe, { passive: true });
+        sheet.addEventListener('touchcancel', finishSwipe, { passive: true });
+      })();
 
       function toggleMoreMenu(e) {
         if (e) e.stopPropagation();
