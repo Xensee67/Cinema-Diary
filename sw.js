@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kinodnevnik-classic-v4';
+const CACHE_NAME = 'kinodnevnik-classic-v5';
 const CORE_ASSETS = [
   './',
   './index.html',

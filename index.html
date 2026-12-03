@@ -20,7 +20,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;family=Montserrat:wght@600;700;800;900&amp;display=swap" rel="stylesheet">
   <style>
-    html, body { max-width: 100vw; overflow-x: hidden; overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent; }
+    html { max-width: 100vw; overflow-x: hidden; overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent; }
+    body { max-width: 100vw; overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
     body { font-family: 'Inter', sans-serif; background-color: #090d16; color: #f1f5f9; }
     .heading-font { font-family: 'Montserrat', sans-serif; }
     .slide-fade-enter { animation: slideInFade 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
@@ -11543,7 +11544,11 @@
         if (i === idx) {
           item.classList.add('border-amber-400', 'scale-105', 'opacity-100');
           item.classList.remove('border-slate-800', 'opacity-60');
-          item.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+          const strip = document.getElementById('filmstrip-container');
+          if (strip) {
+            const targetLeft = item.offsetLeft - (strip.clientWidth / 2) + (item.clientWidth / 2);
+            strip.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+          }
         } else {
           item.classList.remove('border-amber-400', 'scale-105', 'opacity-100');
           item.classList.add('border-slate-800', 'opacity-60');
