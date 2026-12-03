@@ -4,6 +4,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
   <meta id="meta-theme-color" name="theme-color" content="#090d16">
+  <script>
+    try {
+      if (localStorage.getItem('app_ui_shell') === 'lumiere') {
+        document.documentElement.classList.add('lumiere-active');
+        var _tm = document.getElementById('meta-theme-color');
+        if (_tm) _tm.setAttribute('content', '#09090c');
+      }
+    } catch (_) {}
+  </script>
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -912,13 +921,17 @@
     /* В режиме «Люмьер» — только тёмная премиальная эстетика и скрытые полосы прокрутки */
     html.lumiere-active,
     body.lumiere-mode,
-    body.lumiere-mode * {
+    body.lumiere-mode .lum-rail,
+    body.lumiere-mode #lumiere-detail-modal > div,
+    body.lumiere-mode #table-view > div {
       scrollbar-width: none !important;
       -ms-overflow-style: none !important;
     }
     html.lumiere-active::-webkit-scrollbar,
     body.lumiere-mode::-webkit-scrollbar,
-    body.lumiere-mode *::-webkit-scrollbar {
+    body.lumiere-mode .lum-rail::-webkit-scrollbar,
+    body.lumiere-mode #lumiere-detail-modal > div::-webkit-scrollbar,
+    body.lumiere-mode #table-view > div::-webkit-scrollbar {
       display: none !important;
       width: 0 !important;
       height: 0 !important;
@@ -945,9 +958,12 @@
 
     /* 144 Гц защита от чёрных разрывов скролла на 3.4K Android:
        убираем 50+ вложенных backdrop-blur со скроллируемых карточек и секций */
-    body.lumiere-mode main *,
-    body.lumiere-mode #filters-section *,
-    body.lumiere-mode #lumiere-home-view * {
+    body.lumiere-mode main .backdrop-blur,
+    body.lumiere-mode main .backdrop-blur-sm,
+    body.lumiere-mode main .backdrop-blur-md,
+    body.lumiere-mode main .backdrop-blur-lg,
+    body.lumiere-mode main .backdrop-blur-xl,
+    body.lumiere-mode #filters-section .backdrop-blur {
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
     }
@@ -1420,16 +1436,18 @@
     }
 
     /* Базовая перекраска классических поверхностей slate/indigo/zinc в Obsidian #111216 */
-    body.lumiere-mode main [class*="bg-slate-950"],
-    body.lumiere-mode main [class*="bg-slate-900"],
-    body.lumiere-mode main [class*="bg-[#0"],
-    body.lumiere-mode main [class*="bg-[#1"] {
+    body.lumiere-mode main .bg-slate-950,
+    body.lumiere-mode main .bg-slate-900,
+    body.lumiere-mode main .bg-slate-900\/80,
+    body.lumiere-mode main .bg-slate-900\/75,
+    body.lumiere-mode main .bg-slate-900\/90 {
       background-color: #111216 !important;
     }
-    body.lumiere-mode main [class*="bg-slate-800"] {
+    body.lumiere-mode main .bg-slate-800,
+    body.lumiere-mode main .bg-slate-800\/80 {
       background-color: #181a21 !important;
     }
-    body.lumiere-mode main [class*="bg-slate-700"] {
+    body.lumiere-mode main .bg-slate-700 {
       background-color: #222530 !important;
     }
     body.lumiere-mode main [class*="bg-indigo-950"],
@@ -1452,10 +1470,10 @@
     }
 
     /* Тонкие стеклянные границы вместо тяжёлых цветных рамок */
-    body.lumiere-mode main [class*="border-slate-"],
-    body.lumiere-mode main [class*="border-indigo-"],
-    body.lumiere-mode main [class*="border-purple-"],
-    body.lumiere-mode main [class*="border-cyan-"] {
+    body.lumiere-mode main .border-slate-800,
+    body.lumiere-mode main .border-slate-700,
+    body.lumiere-mode main .border-slate-800\/80,
+    body.lumiere-mode main .border-indigo-500\/30 {
       border-color: rgba(255, 255, 255, 0.085) !important;
     }
     body.lumiere-mode main [class*="border-amber-500"],
@@ -1948,8 +1966,8 @@
     }
 
     /* ==================== v9: ТАКТИЛЬНЫЙ ОТКЛИК НА ВСЕ НАЖАТИЯ (TOUCH & CLICK) ==================== */
-    body.lumiere-mode,
-    body.lumiere-mode * {
+    html.lumiere-active,
+    body.lumiere-mode {
       -webkit-tap-highlight-color: transparent !important;
     }
     body.lumiere-mode button,
@@ -2044,9 +2062,41 @@
       background: rgba(255, 255, 255, 0.04) !important;
       border-color: rgba(255, 255, 255, 0.08) !important;
     }
+
+    /* ==================== v10: ПАНЕЛЬ КАТАЛОГА «ЛЮМЬЕР» (СЧЁТЧИК И СОРТИРОВКА) ==================== */
+    #lum-catalog-bar { display: none; }
+    body.lumiere-mode.lumiere-on-grid #lum-catalog-bar {
+      display: flex !important;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      max-width: 1496px;
+      margin: 0 auto 14px;
+      padding: 10px 16px;
+      border-radius: 16px;
+      background: #111216;
+      border: 1px solid rgba(255, 255, 255, 0.085);
+    }
+    .lum-cat-count {
+      font-size: 13px; font-weight: 700; color: rgba(247, 247, 250, 0.86);
+    }
+    .lum-cat-count span { color: #e9c46a; }
+    .lum-cat-sorts { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .lum-sort-chip {
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.045);
+      color: rgba(247, 247, 250, 0.72);
+      padding: 5px 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .lum-sort-chip.active {
+      background: #ffffff; color: #09090c; border-color: #ffffff; font-weight: 700;
+    }
 </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between selection:bg-amber-500 selection:text-black">
+  <script id="lumiere-mode-early">if(document.documentElement.classList.contains("lumiere-active"))document.body.classList.add("lumiere-mode");</script>
     <!-- Атмосферный анимированный фон кинозала (только для «Люмьера», 100% GPU transform) -->
   <div id="lumiere-ambient-bg" aria-hidden="true">
     <div class="lum-amb-orb lum-amb-1"></div>
@@ -2580,6 +2630,15 @@
     </div>
 
     <!-- 2. РЕЖИМ: СЕТКА КАРТОЧЕК -->
+        <!-- Быстрая панель Каталога (только для «Люмьера») -->
+    <div id="lum-catalog-bar">
+      <div class="lum-cat-count">В каталоге: <span id="lum-cat-count-num">0</span></div>
+      <div class="lum-cat-sorts">
+        <button class="lum-sort-chip active" data-lum-sort="rank" type="button" onclick="LumiereShell.sortGrid('rank')">По рейтингу</button>
+        <button class="lum-sort-chip" data-lum-sort="year" type="button" onclick="LumiereShell.sortGrid('year')">Сначала новые</button>
+        <button class="lum-sort-chip" data-lum-sort="diff" type="button" onclick="LumiereShell.sortGrid('diff')">По спорам</button>
+      </div>
+    </div>
     <div id="grid-view" class="hidden grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
           <div id="media-card-movie_1" onclick="openFromGrid(0)" class="group bg-slate-900 border border-slate-800 hover:border-amber-500/50 rounded-2xl p-4 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl cursor-pointer flex flex-col justify-between">
             <div>
@@ -12551,7 +12610,7 @@
       const renderCompetitorCard = (item, currentRank, isCurrentlyHigher) => `
         <div onclick="chooseTieBreakerWinner('${leftItem.id}', '${rightItem.id}', '${item.id}')" class="sm:col-span-5 group bg-slate-950/90 border-2 ${isCurrentlyHigher ? 'border-amber-400/70 shadow-[0_0_25px_rgba(251,191,36,0.18)]' : 'border-slate-800 hover:border-amber-400'} rounded-3xl p-4 sm:p-5 cursor-pointer transition-all hover:-translate-y-1 flex flex-col items-center text-center">
           <div class="relative w-44 sm:w-48 h-64 rounded-2xl overflow-hidden mb-3 bg-slate-900 border border-slate-700">
-            <img src="${esc(item.poster)}" alt="${esc(item.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="handleImgError(this)">
+            <img loading="lazy" decoding="async" src="${esc(item.poster)}" alt="${esc(item.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="handleImgError(this)">
             <span class="absolute top-2 left-2 bg-slate-950/90 text-amber-400 border border-amber-500/40 text-xs font-black px-2.5 py-0.5 rounded-lg">#${currentRank}</span>
             <span class="absolute bottom-2 right-2 bg-slate-950/90 text-slate-300 text-xs px-2 py-0.5 rounded-lg">${item.year}</span>
           </div>
@@ -12852,7 +12911,7 @@
       const container = document.getElementById('filmstrip-container');
       container.innerHTML = filteredMovies.map((m, idx) => `
         <div onclick="jumpToSlide(${idx})" class="filmstrip-item flex-shrink-0 cursor-pointer rounded-xl overflow-hidden border-2 transition-all duration-300 w-16 h-24 relative ${idx === currentIndex ? 'border-amber-400 scale-105 shadow-md shadow-amber-500/20' : 'border-slate-800 opacity-60 hover:opacity-100'}">
-          <img src="${esc(m.poster)}" alt="${esc(m.title)}" class="w-full h-full object-cover" onerror="handleImgError(this)">
+          <img loading="lazy" decoding="async" src="${esc(m.poster)}" alt="${esc(m.title)}" class="w-full h-full object-cover" onerror="handleImgError(this)">
           <span class="absolute bottom-1 right-1 bg-black/80 text-[10px] font-bold text-white px-1 rounded">#${m.rank}</span>
         </div>
       `).join('');
@@ -14766,7 +14825,7 @@
             <div id="wish-card-${item.id}" class="group bg-slate-900 border ${isWheelWin ? 'wheel-winner-neon-card' : 'border-slate-800 hover:border-amber-500/50'} rounded-xl p-2.5 transition-all duration-300 hover:-translate-y-0.5 flex flex-col justify-between">
               <div>
                 <div class="h-40 rounded-lg overflow-hidden mb-2 relative bg-slate-950">
-                  <img src="${esc(item.poster)}" alt="${esc(item.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="handleImgError(this)">
+                  <img loading="lazy" decoding="async" src="${esc(item.poster)}" alt="${esc(item.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="handleImgError(this)">
                   ${priorityTag}
                   <span class="absolute top-1.5 right-1.5 bg-slate-950/90 text-slate-300 text-[10px] px-1.5 py-0.5 rounded">${item.year}</span>
                   <div class="absolute bottom-1.5 right-1.5 flex items-center gap-1 opacity-85 group-hover:opacity-100">
@@ -14856,7 +14915,7 @@
               ${wheelWinnerBanner}
               ${superPickBanner}
               <div class="h-64 rounded-xl overflow-hidden mb-3 relative bg-slate-950">
-                <img src="${esc(item.poster)}" alt="${esc(item.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="handleImgError(this)">
+                <img loading="lazy" decoding="async" src="${esc(item.poster)}" alt="${esc(item.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="handleImgError(this)">
                 ${priorityBadge}
                 <span class="absolute top-2 right-2 bg-slate-950/90 text-slate-300 text-xs px-2 py-0.5 rounded-lg border border-slate-800">${item.year}</span>
                 <label class="absolute bottom-2 left-2 bg-slate-950/90 hover:bg-amber-500 hover:text-slate-950 text-white border border-slate-700/60 p-1.5 rounded-lg cursor-pointer shadow transition-all z-10 opacity-75 hover:opacity-100" title="Сменить постер">
@@ -15471,7 +15530,7 @@
         mashContainer.innerHTML = mashkoFavs.map(m => `
           <div onclick="openMovieInSlideshowById('${m.id}')" class="group bg-slate-900 border border-slate-800 hover:border-pink-500/60 rounded-2xl p-2.5 text-center cursor-pointer transition-all hover:-translate-y-1 shadow-lg flex flex-col justify-between">
             <div class="h-40 rounded-xl overflow-hidden mb-2 bg-slate-950 relative">
-              <img src="${esc(m.poster)}" alt="${esc(m.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onerror="handleImgError(this)">
+              <img loading="lazy" decoding="async" src="${esc(m.poster)}" alt="${esc(m.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onerror="handleImgError(this)">
               <span class="absolute top-1.5 left-1.5 bg-slate-950/90 text-amber-400 text-[10px] font-black px-1.5 py-0.5 rounded">#${m.rank}</span>
               <span class="absolute bottom-1.5 right-1.5 bg-pink-600 text-white text-[11px] font-black px-2 py-0.5 rounded-lg shadow">💖 ${m.mashko.toFixed(1)}</span>
             </div>
@@ -15485,7 +15544,7 @@
         romContainer.innerHTML = romashkaFavs.map(m => `
           <div onclick="openMovieInSlideshowById('${m.id}')" class="group bg-slate-900 border border-slate-800 hover:border-blue-500/60 rounded-2xl p-2.5 text-center cursor-pointer transition-all hover:-translate-y-1 shadow-lg flex flex-col justify-between">
             <div class="h-40 rounded-xl overflow-hidden mb-2 bg-slate-950 relative">
-              <img src="${esc(m.poster)}" alt="${esc(m.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onerror="handleImgError(this)">
+              <img loading="lazy" decoding="async" src="${esc(m.poster)}" alt="${esc(m.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onerror="handleImgError(this)">
               <span class="absolute top-1.5 left-1.5 bg-slate-950/90 text-amber-400 text-[10px] font-black px-1.5 py-0.5 rounded">#${m.rank}</span>
               <span class="absolute bottom-1.5 right-1.5 bg-blue-600 text-white text-[11px] font-black px-2 py-0.5 rounded-lg shadow">⚽ ${m.romashka.toFixed(1)}</span>
             </div>
@@ -16956,6 +17015,7 @@
       plasmaLastScrollY = window.scrollY || 0;
 
       const syncPlasmaGeometry = () => {
+        if (document.body.classList.contains('lumiere-mode')) return;
         const docHeight = document.documentElement.scrollHeight;
         const winHeight = window.innerHeight;
         const maxScroll = Math.max(0, docHeight - winHeight);
@@ -16999,6 +17059,7 @@
       };
 
       window.addEventListener('scroll', () => {
+        if (document.body.classList.contains('lumiere-mode')) return;
         const currentY = window.scrollY || 0;
         const delta = currentY - plasmaLastScrollY;
         plasmaLastScrollY = currentY;
@@ -18290,7 +18351,7 @@
           <div id="media-card-${m.id}" onclick="openFromGrid(${idx})" class="group bg-slate-900 border border-slate-800 hover:border-amber-500/50 rounded-xl p-2.5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg cursor-pointer flex flex-col justify-between">
             <div>
               <div class="h-40 rounded-lg overflow-hidden mb-2 relative bg-slate-950">
-                <img src="${esc(m.poster)}" alt="${esc(m.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="handleImgError(this)">
+                <img loading="lazy" decoding="async" src="${esc(m.poster)}" alt="${esc(m.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="handleImgError(this)">
                 ${getPerfectTenStampHTML(m, true)}
                 <span class="absolute top-1.5 left-1.5 bg-slate-950/90 text-amber-400 border border-amber-500/40 text-[10px] font-black px-1.5 py-0.5 rounded">#${m.rank}</span>
                 <span class="absolute ${isPerf10 ? 'bottom-1.5 left-1.5' : 'top-1.5 right-1.5'} bg-slate-950/90 text-slate-300 text-[10px] px-1.5 py-0.5 rounded">${m.year}</span>
@@ -18326,7 +18387,7 @@
           <div id="media-card-${m.id}" onclick="openFromGrid(${idx})" class="group bg-slate-900 border border-slate-800 hover:border-amber-500/50 rounded-2xl p-4 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl cursor-pointer flex flex-col justify-between">
             <div>
               <div class="h-64 rounded-xl overflow-hidden mb-3 relative bg-slate-950">
-                <img src="${esc(m.poster)}" alt="${esc(m.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="handleImgError(this)">
+                <img loading="lazy" decoding="async" src="${esc(m.poster)}" alt="${esc(m.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="handleImgError(this)">
                 ${getPerfectTenStampHTML(m, false)}
                 <span class="absolute top-2 left-2 bg-slate-950/90 text-amber-400 border border-amber-500/40 text-xs font-bold px-2 py-0.5 rounded-lg">#${m.rank}</span>
                 <span class="absolute ${isPerf10 ? 'top-11 right-2' : 'top-2 right-2'} bg-slate-950/90 text-slate-300 text-xs px-2 py-0.5 rounded-lg">${m.year}</span>
@@ -18368,6 +18429,10 @@
     }
 
     function openFromGrid(idx) {
+      if (document.body.classList.contains('lumiere-mode') && window.LumiereShell && typeof filteredMovies !== 'undefined' && filteredMovies[idx]) {
+        window.LumiereShell.openDetailById(filteredMovies[idx].id);
+        return;
+      }
       setViewMode('slideshow');
       jumpToSlide(idx);
     }
@@ -18382,7 +18447,7 @@
         <tr class="hover:bg-slate-800/40 transition-colors">
           <td class="px-6 py-4 font-bold text-amber-400">#${m.rank}</td>
           <td class="px-6 py-4 font-semibold text-white flex items-center gap-3">
-            <img src="${esc(m.poster)}" class="w-8 h-11 object-cover rounded shadow" onerror="handleImgError(this)">
+            <img loading="lazy" decoding="async" src="${esc(m.poster)}" class="w-8 h-11 object-cover rounded shadow" onerror="handleImgError(this)">
             <div>
               <div>${esc(m.title)} <span class="text-xs font-normal text-slate-500">(${m.year})</span></div>
               ${currentMediaSpace === 'series' ? `<div class="text-[10px] text-cyan-400 font-bold mt-0.5">Сезон ${m.currentSeason || 1}, Серия ${m.currentEpisode || 1}</div>` : ''}
@@ -18791,7 +18856,7 @@
       listEl.innerHTML = customItems.map(item => `
         <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between gap-3">
           <div class="flex items-center gap-3 overflow-hidden">
-            <img src="${esc(item.poster)}" alt="${esc(item.title)}" class="w-11 h-16 rounded-lg object-cover shrink-0 border border-slate-700" onerror="handleImgError(this)">
+            <img loading="lazy" decoding="async" src="${esc(item.poster)}" alt="${esc(item.title)}" class="w-11 h-16 rounded-lg object-cover shrink-0 border border-slate-700" onerror="handleImgError(this)">
             <div class="overflow-hidden">
               <div class="text-xs font-extrabold text-white truncate">${esc(item.title)} (${item.year})</div>
               <div class="text-[11px] text-amber-400 font-bold mt-0.5">Ср: ${item.avg.toFixed(2)} (Р: ${item.romashka.toFixed(1)} / М: ${item.mashko.toFixed(1)})</div>
@@ -21066,6 +21131,8 @@
         const hasFilters = mode === 'grid' || mode === 'table';
         document.body.classList.toggle('lumiere-on-home', onHome);
         document.body.classList.toggle('lumiere-has-filters', hasFilters);
+        document.body.classList.toggle('lumiere-on-grid', mode === 'grid');
+        if (mode === 'grid') updateCatalogCount();
         const moreTabs = new Set(['rate', 'sagas', 'achievements', 'games', 'stats', 'memories', 'bio', 'table']);
         document.querySelectorAll('[data-lum-tab]').forEach(el => {
           el.classList.toggle('active', el.getAttribute('data-lum-tab') === mode);
@@ -21359,12 +21426,32 @@
         }
       });
 
-      window.addEventListener('DOMContentLoaded', () => {
+      function updateCatalogCount() {
+        const el = document.getElementById('lum-cat-count-num');
+        if (el && typeof filteredMovies !== 'undefined') el.textContent = String(filteredMovies.length);
+      }
+
+      function sortGrid(by) {
+        if (typeof filteredMovies === 'undefined') return;
+        document.querySelectorAll('.lum-sort-chip').forEach(c => c.classList.toggle('active', c.getAttribute('data-lum-sort') === by));
+        if (by === 'year') filteredMovies.sort((a, b) => Number(b.year || 0) - Number(a.year || 0));
+        else if (by === 'diff') filteredMovies.sort((a, b) => Number(b.diff || 0) - Number(a.diff || 0));
+        else filteredMovies.sort((a, b) => Number(a.rank || 999) - Number(b.rank || 999));
+        if (typeof renderGridView === 'function') renderGridView();
+        updateCatalogCount();
+      }
+
+      function initShell() {
         installHooks();
         let saved = 'classic';
         try { saved = localStorage.getItem(STORAGE_KEY) || 'classic'; } catch (_) {}
         setShell(saved);
-      });
+      }
+      if (document.readyState === 'loading') {
+        window.addEventListener('DOMContentLoaded', initShell);
+      } else {
+        initShell();
+      }
 
       function syncFullscreenUI() {
         const lbl = document.getElementById('settings-fullscreen-label');
@@ -21393,6 +21480,8 @@
 
       return {
         setShell,
+        sortGrid,
+        updateCatalogCount,
         toggleFullscreen,
         syncFullscreenUI, syncSettingsUI, syncNavActive, go, setSpace, onSearch,
         renderHome, pickFeatured, nextFeatured, scrollRail,
